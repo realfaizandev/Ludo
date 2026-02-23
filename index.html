@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ludo</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            /* background: #1a1a2e; */
+            gap: 20px;
+        }
+
+        h1 {
+            color: #ffd700;
+            font-family: 'Palatino Linotype', Palatino, serif;
+            font-size: 2.4rem;
+            letter-spacing: 10px;
+            text-transform: uppercase;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.6), 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: 216px 108px 216px;
+            grid-template-rows: 216px 108px 216px;
+            border: 4px solid #111;
+            border-radius: 3px;
+            overflow: hidden;
+            /* box-shadow: 0 0 60px rgba(0, 0, 0, 0.9), 0 0 24px rgba(255, 215, 0, 0.15); */
+        }
+
+        .home {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #000;
+        }
+
+        .hg {
+            background: #27ae60;
+        }
+
+        .hy {
+            background: #f1c40f;
+        }
+
+        .hr {
+            background: #e74c3c;
+        }
+
+        .hb {
+            background: #2980b9;
+        }
+
+        .home-inner {
+            width: 188px;
+            height: 188px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 12px;
+            border: 3px solid rgba(0, 0, 0, 0.2);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 14px;
+            padding: 14px;
+        }
+
+        .tok {
+            border-radius: 50%;
+            border: 3px solid rgba(0, 0, 0, 0.18);
+            box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(255, 255, 255, 0.3);
+        }
+
+        .hg .tok {
+            background: radial-gradient(circle at 35% 32%, #a8ffb0, #1a7a30);
+        }
+
+        .hy .tok {
+            background: radial-gradient(circle at 35% 32%, #fff176, #b8860b);
+        }
+
+        .hr .tok {
+            background: radial-gradient(circle at 35% 32%, #ff9090, #8b0000);
+        }
+
+        .hb .tok {
+            background: radial-gradient(circle at 35% 32%, #80c8ff, #003d80);
+        }
+
+        .path-v {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            border: 2px solid #000;
+            background: #999;
+            gap: 1px;
+            padding: 1px;
+        }
+
+        .path-h {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            border: 2px solid #000;
+            background: #999;
+            gap: 1px;
+            padding: 1px;
+        }
+
+        .c {
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #555;
+            cursor: pointer;
+            transition: background .1s;
+        }
+
+        .c:hover {
+            background: #e0e0e0;
+        }
+
+        .g {
+            background: #27ae60;
+            color: rgba(0, 0, 0, 0.4);
+        }
+
+        .y {
+            background: #f1c40f;
+            color: rgba(0, 0, 0, 0.45);
+        }
+
+        .r {
+            background: #e74c3c;
+            color: rgba(0, 0, 0, 0.4);
+        }
+
+        .b {
+            background: #2980b9;
+            color: rgba(0, 0, 0, 0.4);
+        }
+
+        .g:hover {
+            background: #219a52;
+        }
+
+        .y:hover {
+            background: #d4aa0d;
+        }
+
+        .r:hover {
+            background: #c0392b;
+        }
+
+        .b:hover {
+            background: #1f6fa3;
+        }
+
+        .center {
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #000;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tri {
+            position: absolute;
+            width: 0;
+            height: 0;
+        }
+
+        .t-top {
+            border-left: 54px solid transparent;
+            border-right: 54px solid transparent;
+            border-top: 54px solid #f1c40f;
+            top: 0;
+            left: 0;
+        }
+
+        .t-bottom {
+            border-left: 54px solid transparent;
+            border-right: 54px solid transparent;
+            border-bottom: 54px solid #e74c3c;
+            bottom: 0;
+            left: 0;
+        }
+
+        .t-left {
+            border-top: 54px solid transparent;
+            border-bottom: 54px solid transparent;
+            border-left: 54px solid #27ae60;
+            top: 0;
+            left: 0;
+        }
+
+        .t-right {
+            border-top: 54px solid transparent;
+            border-bottom: 54px solid transparent;
+            border-right: 54px solid #2980b9;
+            top: 0;
+            right: 0;
+        }
+
+        .star-c {
+            position: relative;
+            z-index: 10;
+            width: 28px;
+            height: 28px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        footer {
+            color: rgba(255, 255, 255, 0.32);
+            font-family: monospace;
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Ludo</h1>
+
+    <div class="board">
+
+        <!-- GREEN HOME -->
+        <div class="home hg">
+            <div class="home-inner">
+                <div class="tok"></div>
+                <div class="tok"></div>
+                <div class="tok"></div>
+                <div class="tok"></div>
+            </div>
+        </div>
+
+        <!-- TOP PATH: 3 cols x 6 rows | col2 = yellow home path -->
+        <div class="path-v">
+            <div class="c">☆</div>
+            <div class="c y">▼</div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c y"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c y"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c y"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c y"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c y"></div>
+            <div class="c">☆</div>
+        </div>
+
+        <!-- YELLOW HOME -->
+        <div class="home hy">
+            <div class="home-inner">
+                <div class="tok"></div>
+                <div class="tok"></div>
+                <div class="tok"></div>
+                <div class="tok"></div>
+            </div>
+        </div>
+
+        <!-- LEFT PATH: 6 cols x 3 rows | row2 = green home path -->
+        <div class="path-h">
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c">☆</div>
+            <div class="c g"></div>
+            <div class="c g"></div>
+            <div class="c g"></div>
+            <div class="c g"></div>
+            <div class="c g"></div>
+            <div class="c g">▶</div>
+            <div class="c">☆</div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+        </div>
+
+        <!-- CENTER -->
+        <div class="center">
+            <div class="tri t-top"></div>
+            <div class="tri t-bottom"></div>
+            <div class="tri t-left"></div>
+            <div class="tri t-right"></div>
+            <div class="star-c">★</div>
+        </div>
+
+        <!-- RIGHT PATH: 6 cols x 3 rows | row2 = blue home path -->
+        <div class="path-h">
+            <div class="c">☆</div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c b">◀</div>
+            <div class="c b"></div>
+            <div class="c b"></div>
+            <div class="c b"></div>
+            <div class="c b"></div>
+            <div class="c b"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c">☆</div>
+        </div>
+
+        <!-- RED HOME -->
+        <div class="home hr">
+            <div class="home-inner">
+                <div class="tok"></div>
+                <div class="tok"></div>
+                <div class="tok"></div>
+                <div class="tok"></div>
+            </div>
+        </div>
+
+        <!-- BOTTOM PATH: 3 cols x 6 rows | col2 = red home path -->
+        <div class="path-v">
+            <div class="c">☆</div>
+            <div class="c r"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c r"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c r"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c r"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c r"></div>
+            <div class="c"></div>
+            <div class="c"></div>
+            <div class="c r">▲</div>
+            <div class="c">☆</div>
+        </div>
+
+        <!-- BLUE HOME -->
+        <div class="home hb">
+            <div class="home-inner">
+                <div class="tok"></div>
+                <div class="tok"></div>
+                <div class="tok"></div>
+                <div class="tok"></div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+
+</html>
